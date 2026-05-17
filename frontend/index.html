@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt Optimizer</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚡ Prompt Optimizer</h1>
+      <p class="subtitle">Transforme tes prompts médiocres en prompts puissants</p>
+    </header>
+
+    <main>
+      <section class="input-section">
+        <label for="prompt-input">Ton prompt</label>
+        <textarea id="prompt-input" placeholder="Colle ton prompt ici..." rows="6"></textarea>
+        <button id="optimize-btn">Optimiser ⚡</button>
+      </section>
+
+      <section class="output-section" id="output-section" style="display:none">
+
+        <div class="score-block">
+          <div class="score-label">Score initial</div>
+          <div class="score-circle" id="score-circle">
+            <span id="score-value">--</span>
+          </div>
+        </div>
+
+        <div class="problems-block">
+          <h3>🔍 Problèmes détectés</h3>
+          <ul id="problems-list"></ul>
+        </div>
+
+        <div class="improved-block">
+          <h3>✨ Prompt amélioré</h3>
+          <div class="improved-text" id="improved-text"></div>
+          <button class="copy-btn" id="copy-btn">Copier</button>
+        </div>
+
+        <div class="techniques-block">
+          <h3>🛠 Techniques appliquées</h3>
+          <div class="tags" id="techniques-tags"></div>
+        </div>
+
+        <div class="explanation-block">
+          <h3>💡 Explication</h3>
+          <p id="explanation-text"></p>
+        </div>
+
+      </section>
+
+      <div class="loading" id="loading" style="display:none">
+        <div class="spinner"></div>
+        <span>Analyse en cours...</span>
+      </div>
+
+      <div class="error" id="error-msg" style="display:none"></div>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
