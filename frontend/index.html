@@ -9,24 +9,94 @@
 <body>
   <div class="container">
     <header>
-      <h1>⚡ Prompt Optimizer</h1>
+      <div class="header-top">
+        <h1>⚡ Prompt Optimizer</h1>
+        <div class="header-actions">
+          <button class="stats-btn" id="stats-btn" title="Statistiques">📊</button>
+          <button class="theme-btn" id="theme-btn" title="Mode clair">☀️</button>
+        </div>
+      </div>
       <p class="subtitle">Transforme tes prompts médiocres en prompts puissants</p>
     </header>
 
     <main>
+      <div class="top-panels">
+        <div class="history-panel" id="history-panel">
+          <button class="panel-toggle" id="history-toggle">
+            ⏱ Historique <span class="panel-badge" id="history-badge">0</span>
+          </button>
+          <div class="history-list" id="history-list" style="display:none"></div>
+        </div>
+
+        <div class="favorites-panel" id="favorites-panel">
+          <button class="panel-toggle" id="favorites-toggle">
+            ⭐ Favoris <span class="panel-badge" id="favorites-badge">0</span>
+          </button>
+          <div class="favorites-list" id="favorites-list" style="display:none"></div>
+        </div>
+
+        <div class="templates-panel" id="templates-panel">
+          <button class="panel-toggle" id="templates-toggle">
+            📝 Templates <span class="panel-badge">12</span>
+          </button>
+          <div class="templates-list" id="templates-list" style="display:none"></div>
+        </div>
+      </div>
+
       <section class="input-section">
-        <label for="prompt-input">Ton prompt</label>
+        <div class="provider-toggle">
+          <button class="provider-btn" data-provider="ollama">Ollama (local)</button>
+          <button class="provider-btn active" data-provider="groq">Groq (cloud)</button>
+        </div>
+
+        <div class="model-selector" id="model-selector" style="display:none">
+          <select id="ollama-model-select">
+            <option value="">Chargement des modèles...</option>
+          </select>
+        </div>
+
+        <div class="objective-chips">
+          <span class="obj-chip active" data-obj="general">🌐 Général</span>
+          <span class="obj-chip" data-obj="email">📧 Email</span>
+          <span class="obj-chip" data-obj="code">💻 Code</span>
+          <span class="obj-chip" data-obj="creative">✍️ Créatif</span>
+          <span class="obj-chip" data-obj="summary">📋 Résumé</span>
+        </div>
+
+        <div class="label-row">
+          <label for="prompt-input">Ton prompt</label>
+          <div class="live-score-row">
+            <div class="live-score-bar-wrap"><div id="live-score-fill" class="live-score-fill"></div></div>
+            <span id="live-score-val" class="live-score-val">0</span>
+          </div>
+        </div>
         <textarea id="prompt-input" placeholder="Colle ton prompt ici..." rows="6"></textarea>
-        <button id="optimize-btn">Optimiser ⚡</button>
+        <div class="token-counter" id="token-counter">0 token</div>
+        <div class="action-buttons">
+          <button id="optimize-btn">Optimiser ⚡</button>
+          <button id="compare-btn">Comparer ⚡⚡</button>
+        </div>
+        <button class="coach-btn" id="coach-btn">🎓 Mode Coach — l'IA te pose des questions d'abord</button>
       </section>
 
-      <section class="output-section" id="output-section" style="display:none">
+      <div class="coach-panel" id="coach-panel" style="display:none">
+        <div class="coach-header">
+          <span>🎓 Réponds aux questions pour un prompt ultra-ciblé</span>
+          <button class="coach-close" id="coach-close">✕</button>
+        </div>
+        <div id="coach-questions"></div>
+        <button class="coach-generate-btn" id="coach-generate-btn" disabled>Générer le prompt amélioré ⚡</button>
+      </div>
 
+      <section class="output-section" id="output-section" style="display:none">
         <div class="score-block">
-          <div class="score-label">Score initial</div>
-          <div class="score-circle" id="score-circle">
-            <span id="score-value">--</span>
+          <div class="score-left">
+            <div class="score-label">Score initial</div>
+            <div class="score-circle" id="score-circle">
+              <span id="score-value">--</span>
+            </div>
           </div>
+          <div class="criteria-bars" id="criteria-bars"></div>
         </div>
 
         <div class="problems-block">
@@ -35,8 +105,17 @@
         </div>
 
         <div class="improved-block">
-          <h3>✨ Prompt amélioré</h3>
+          <div class="improved-header">
+            <h3>✨ Prompt amélioré</h3>
+            <div class="improved-controls">
+              <button class="version-btn" id="version-prev" title="Version précédente (Alt+←)" disabled>‹</button>
+              <span class="version-label" id="version-label">v1</span>
+              <button class="version-btn" id="version-next" title="Version suivante (Alt+→)" disabled>›</button>
+              <button class="diff-toggle-btn" id="diff-toggle" title="Voir le diff (Alt+D)">Diff</button>
+            </div>
+          </div>
           <div class="improved-text" id="improved-text"></div>
+          <div class="diff-view" id="diff-view" style="display:none"></div>
           <button class="copy-btn" id="copy-btn">Copier</button>
         </div>
 
@@ -50,15 +129,44 @@
           <p id="explanation-text"></p>
         </div>
 
+        <div class="output-actions">
+          <button class="reoptimize-btn" id="reoptimize-btn">Optimiser encore ⚡</button>
+          <button class="fav-btn" id="fav-btn">☆ Favoris</button>
+          <button class="share-btn" id="share-btn">🔗 Lien</button>
+          <button class="export-btn" id="export-btn">Exporter .md ↓</button>
+        </div>
+      </section>
+
+      <section class="compare-section" id="compare-section" style="display:none">
+        <div class="compare-col" id="compare-ollama">
+          <div class="compare-header">🖥 Ollama (local)</div>
+        </div>
+        <div class="compare-col" id="compare-groq">
+          <div class="compare-header">☁ Groq (cloud)</div>
+        </div>
       </section>
 
       <div class="loading" id="loading" style="display:none">
         <div class="spinner"></div>
-        <span>Analyse en cours...</span>
+        <span id="loading-text">Analyse en cours...</span>
       </div>
 
       <div class="error" id="error-msg" style="display:none"></div>
+
+      <div class="shortcuts-hint">
+        Ctrl+Enter optimiser · Alt+← → versions · Alt+D diff · Escape fermer
+      </div>
     </main>
+  </div>
+
+  <div class="modal-overlay" id="stats-modal" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📊 Statistiques</h2>
+        <button class="modal-close" id="stats-close">✕</button>
+      </div>
+      <div class="modal-body" id="stats-body"></div>
+    </div>
   </div>
 
   <script src="js/app.js"></script>
